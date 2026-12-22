@@ -475,7 +475,7 @@
                 return true;
             }
 
-            function showStep(stepNumber, shouldScroll = true) {
+            function showStep(stepNumber, shouldScroll = true, shouldSave = true) {
                 currentStep = stepNumber;
                 steps.forEach(el => {
                     el.classList.toggle('hidden', Number(el.dataset.step) !== stepNumber);
@@ -500,7 +500,7 @@
                     progressBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
 
-                if (typeof saveDraft === 'function') {
+                if (shouldSave && typeof saveDraft === 'function') {
                     saveDraft();
                 }
             }
@@ -528,8 +528,6 @@
                     }
                 });
             });
-
-            showStep(1, false);
 
             const detailBox = document.getElementById('selectedPackageDetail');
             const detailTitle = document.getElementById('detailPkgTitle');
@@ -717,7 +715,7 @@
                         kecamatanPasang: document.getElementById('kecamatanPasang')?.value || '',
                         kelurahanPasang: document.getElementById('kelurahanPasang')?.value || '',
                     },
-                    sameAsKtp: Boolean(sameBtn && sameBtn.checked),
+                    sameAsKtp: Boolean(document.getElementById('sameAsKtpCheck')?.checked),
                 };
 
                 regForm.querySelectorAll('input, select, textarea').forEach(el => {
@@ -799,12 +797,14 @@
                     }
 
                     if (draft.step && [1, 2, 3].includes(Number(draft.step))) {
-                        showStep(Number(draft.step), false);
+                        showStep(Number(draft.step), false, false);
                     }
                 } finally {
                     isRestoringDraft = false;
                 }
             }
+
+            showStep(1, false, false);
 
             if (regForm) {
                 regForm.addEventListener('input', saveDraft);
