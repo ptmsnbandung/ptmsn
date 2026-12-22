@@ -33,6 +33,13 @@ Route::post('/daftar', [RegistrationController::class, 'store'])->name('daftar.s
 Route::get('/daftar/kota/{provinsi}', [RegistrationController::class, 'getKota'])->name('daftar.kota');
 Route::get('/daftar/kecamatan/{kota}', [RegistrationController::class, 'getKecamatan'])->name('daftar.kecamatan');
 Route::get('/daftar/kelurahan/{kecamatan}', [RegistrationController::class, 'getKelurahan'])->name('daftar.kelurahan');
+Route::get('/daftar/file', function (\Illuminate\Http\Request $request) {
+    $safe = basename((string) $request->query('f', ''));
+    abort_if($safe === '', 404);
+    $path = public_path('uploads/registrasi/' . $safe);
+    abort_unless(is_file($path), 404);
+    return response()->file($path);
+})->name('daftar.file');
 Route::get('/uploads/registrasi/{filename}', function (string $filename) {
     $path = public_path('uploads/registrasi/' . basename($filename));
     abort_unless(is_file($path), 404);
