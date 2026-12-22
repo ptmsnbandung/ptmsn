@@ -33,24 +33,6 @@
                             <span>{{ $customer->status_reg_label }}</span>
                         </span>
 
-                        <!-- Email Verification Status Badge / Trigger -->
-                        @if(!empty($customer->email))
-                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10.5px] sm:text-xs font-semibold bg-emerald-500/15 border-emerald-400/40 text-emerald-300 shadow-2xs whitespace-nowrap" title="{{ $customer->email }}">
-                                <iconify-icon icon="solar:verified-check-bold" class="text-emerald-400 text-xs shrink-0"></iconify-icon>
-                                <span class=" sm:inline">Email Terverifikasi</span>
-                            </span>
-                        @else
-                            <a 
-                                href="{{ route('portal.profile') }}"
-                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-[10.5px] sm:text-xs font-semibold bg-amber-500/15 border-amber-400/40 text-amber-300 hover:bg-amber-500/25 transition-all shadow-2xs whitespace-nowrap cursor-pointer"
-                                title="Klik untuk melengkapi email di profil"
-                            >
-                                <iconify-icon icon="solar:letter-bold" class="text-amber-400 text-xs shrink-0"></iconify-icon>
-                                <span>Verifikasi Email</span>
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
-                            </a>
-                        @endif
-
                         @if($customer->berlangganan_sejak !== '-')
                             <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold bg-slate-800/90 border-slate-700/90 text-cyan-300 shadow-2xs whitespace-nowrap" title="Total durasi aktif: {{ $customer->subscription_duration_text }}">
                                 <iconify-icon icon="solar:calendar-date-bold" class="text-cyan-400 text-xs shrink-0"></iconify-icon>
