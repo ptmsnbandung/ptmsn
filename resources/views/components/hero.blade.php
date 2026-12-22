@@ -39,9 +39,6 @@
                         <path d="M4 12H20M14 18L20 12L14 6"/>
                     </svg>
                 </a>
-                <a href="#kontak" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-heading font-semibold text-xs sm:text-sm transition-all duration-200 backdrop-blur-md hover:scale-105 active:scale-95 group">
-                    <span>Konsultasi Sekarang</span>
-                </a>
                 <a href="#paket" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-heading font-semibold text-xs sm:text-sm transition-all duration-200 backdrop-blur-md hover:scale-105 active:scale-95 group">
                     <iconify-icon icon="solar:box-minimalistic-bold" class="text-base text-[#38bdf8] transition-transform duration-200 group-hover:scale-110"></iconify-icon>
                     <span>Lihat Paket Layanan</span>
