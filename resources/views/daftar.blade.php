@@ -304,26 +304,9 @@
                             </div>
                         </div>
 
-                        <div class="mb-4">
+                        <div class="mb-5">
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap Pemasangan <span class="text-rose-500">*</span></label>
                             <textarea name="alamat_pasang" id="alamatPasang" rows="2" required placeholder="Nama jalan, komplek/perumahan, blok, patokan terdekat" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#0284c7] outline-none">{{ old('alamat_pasang') }}</textarea>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                            <div>
-                                <div class="flex items-center justify-between mb-1">
-                                    <label class="block text-xs font-semibold text-slate-700">Koordinat (Latitude, Longitude)</label>
-                                    <button type="button" id="detectLocationBtn" class="text-[11px] font-semibold text-[#0284c7] hover:underline flex items-center gap-1">
-                                        <iconify-icon icon="solar:gps-bold" width="13"></iconify-icon>
-                                        <span>Ambil Lokasi Saya</span>
-                                    </button>
-                                </div>
-                                <input type="text" name="lon_lat" id="lonLatInput" value="{{ old('lon_lat') }}" placeholder="-6.917464, 107.619123" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:border-[#0284c7] outline-none">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Maps</label>
-                                <input type="text" name="loc_maps" id="locMapsInput" value="{{ old('loc_maps') }}" placeholder="https://maps.google.com/..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#0284c7] outline-none">
-                            </div>
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
@@ -502,30 +485,6 @@
                     copySelect('kotaKtp', 'kotaPasang');
                     copySelect('kecamatanKtp', 'kecamatanPasang');
                     copySelect('kelurahanKtp', 'kelurahanPasang');
-                });
-            }
-
-            const gpsBtn = document.getElementById('detectLocationBtn');
-            if (gpsBtn) {
-                gpsBtn.addEventListener('click', () => {
-                    if (!navigator.geolocation) {
-                        alert('Browser Anda tidak mendukung deteksi lokasi GPS.');
-                        return;
-                    }
-                    gpsBtn.textContent = 'Mengambil koordinat...';
-                    navigator.geolocation.getCurrentPosition(
-                        pos => {
-                            const lat = pos.coords.latitude.toFixed(6);
-                            const lng = pos.coords.longitude.toFixed(6);
-                            document.getElementById('lonLatInput').value = `${lat}, ${lng}`;
-                            document.getElementById('locMapsInput').value = `https://maps.google.com/?q=${lat},${lng}`;
-                            gpsBtn.textContent = 'Lokasi berhasil diambil';
-                        },
-                        () => {
-                            gpsBtn.textContent = 'Ambil Lokasi Saya';
-                            alert('Gagal mengambil lokasi. Pastikan izin lokasi browser aktif.');
-                        }
-                    );
                 });
             }
         });
