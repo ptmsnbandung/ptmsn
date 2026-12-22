@@ -50,7 +50,7 @@
 
             <!-- Action Button: Daftar, Portal Pelanggan & Mobile Toggle -->
             <div class="flex items-center gap-2 sm:gap-2.5">
-                <a href="{{ route('daftar.index') }}" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-heading font-bold text-xs sm:text-sm transition-all duration-200 whitespace-nowrap">
+                <a href="{{ route('daftar.index') }}" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 sm:py-2.5 rounded-full bg-[#0284c7] hover:bg-[#07172e] border border-[#38bdf8]/60 text-white font-heading font-bold text-xs sm:text-sm transition-all duration-200 shadow-sm whitespace-nowrap">
                     <iconify-icon icon="solar:user-plus-bold" width="16" class="text-[#38bdf8]"></iconify-icon>
                     <span>Daftar</span>
                 </a>
