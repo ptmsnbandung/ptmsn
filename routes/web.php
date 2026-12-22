@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\TicketController as AdminTicketController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\CoverageController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Portal\AuthController as PortalAuthController;
 use App\Http\Controllers\Portal\BillingController as PortalBillingController;
 use App\Http\Controllers\Portal\DashboardController as PortalDashboardController;
@@ -27,6 +28,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/daftar', [RegistrationController::class, 'create'])->name('daftar.index');
+Route::post('/daftar', [RegistrationController::class, 'store'])->name('daftar.store');
+Route::get('/daftar/kota/{provinsi}', [RegistrationController::class, 'getKota'])->name('daftar.kota');
+Route::get('/daftar/kecamatan/{kota}', [RegistrationController::class, 'getKecamatan'])->name('daftar.kecamatan');
+Route::get('/daftar/kelurahan/{kecamatan}', [RegistrationController::class, 'getKelurahan'])->name('daftar.kelurahan');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 Route::post('/coverage/check', [CoverageController::class, 'check'])->name('coverage.check');
 Route::get('/coverage/areas', [CoverageController::class, 'areas'])->name('coverage.areas');

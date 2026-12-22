@@ -30,13 +30,17 @@
                 {{ \App\Models\SiteSetting::get('hero_description', 'Holding telekomunikasi resmi penyedia internet fiber optic enterprise, infrastruktur jaringan terpadu, dan rekayasa piranti lunak untuk sektor pemerintahan, BUMN, dan korporasi swasta.') }}
             </p>
 
-            <!-- Dual Action Buttons -->
-            <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 mb-8 sm:mb-10 w-full sm:w-auto">
-                <a href="#kontak" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#38bdf8] hover:bg-white hover:text-[#0284c7] text-[#050d1a] font-heading font-bold text-xs sm:text-sm transition-all duration-200 shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:scale-105 active:scale-95 group">
-                    <span>Konsultasi Sekarang</span>
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-4 mb-8 sm:mb-10 w-full sm:w-auto">
+                <a href="{{ route('daftar.index') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#38bdf8] hover:bg-white hover:text-[#0284c7] text-[#050d1a] font-heading font-bold text-xs sm:text-sm transition-all duration-200 shadow-[0_0_25px_rgba(56,189,248,0.4)] hover:scale-105 active:scale-95 group">
+                    <iconify-icon icon="solar:user-plus-bold" class="text-base text-current transition-transform duration-200 group-hover:scale-110"></iconify-icon>
+                    <span>Daftar Sekarang</span>
                     <svg class="w-[18px] h-[18px] shrink-0 text-current transition-transform duration-200 group-hover:translate-x-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M4 12H20M14 18L20 12L14 6"/>
                     </svg>
+                </a>
+                <a href="#kontak" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-heading font-semibold text-xs sm:text-sm transition-all duration-200 backdrop-blur-md hover:scale-105 active:scale-95 group">
+                    <span>Konsultasi Sekarang</span>
                 </a>
                 <a href="#paket" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white font-heading font-semibold text-xs sm:text-sm transition-all duration-200 backdrop-blur-md hover:scale-105 active:scale-95 group">
                     <iconify-icon icon="solar:box-minimalistic-bold" class="text-base text-[#38bdf8] transition-transform duration-200 group-hover:scale-110"></iconify-icon>
