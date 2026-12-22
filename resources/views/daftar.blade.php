@@ -70,11 +70,38 @@
                     </div>
                 @endif
 
+                <!-- 3-Step Progress Indicator -->
+                <div class="mb-6 bg-white rounded-2xl border-2 border-slate-300/90 shadow-sm p-3.5 sm:p-4" id="wizardProgressBar">
+                    <div class="grid grid-cols-3 gap-2 sm:gap-4">
+                        <button type="button" data-step-btn="1" class="step-pill flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2 rounded-xl text-left transition cursor-pointer bg-sky-50 border-2 border-[#0284c7]">
+                            <span class="step-num w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0284c7] text-white font-mono font-bold text-xs sm:text-sm flex items-center justify-center shrink-0">1</span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] uppercase tracking-wider font-semibold text-[#0284c7]">Langkah 1</div>
+                                <div class="text-xs sm:text-sm font-heading font-bold text-slate-900 truncate">Identitas</div>
+                            </div>
+                        </button>
+                        <button type="button" data-step-btn="2" class="step-pill flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2 rounded-xl text-left transition cursor-pointer bg-slate-50 border-2 border-slate-200">
+                            <span class="step-num w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-200 text-slate-600 font-mono font-bold text-xs sm:text-sm flex items-center justify-center shrink-0">2</span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-500">Langkah 2</div>
+                                <div class="text-xs sm:text-sm font-heading font-bold text-slate-600 truncate">Pilih Paket</div>
+                            </div>
+                        </button>
+                        <button type="button" data-step-btn="3" class="step-pill flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2 rounded-xl text-left transition cursor-pointer bg-slate-50 border-2 border-slate-200">
+                            <span class="step-num w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-slate-200 text-slate-600 font-mono font-bold text-xs sm:text-sm flex items-center justify-center shrink-0">3</span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] uppercase tracking-wider font-semibold text-slate-500">Langkah 3</div>
+                                <div class="text-xs sm:text-sm font-heading font-bold text-slate-600 truncate">Lokasi &amp; Foto</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
                 <form action="{{ route('daftar.store') }}" method="POST" enctype="multipart/form-data" class="space-y-8" id="selfRegistrationForm">
                     @csrf
 
                     <!-- 1. Data Identitas Pelanggan -->
-                    <div class="bg-white rounded-3xl shadow-[0_10px_30px_-5px_rgba(7,23,46,0.12),0_4px_12px_-2px_rgba(2,132,199,0.08)] border-2 border-slate-300/90 p-6 sm:p-8">
+                    <div class="wizard-step bg-white rounded-3xl shadow-[0_10px_30px_-5px_rgba(7,23,46,0.12),0_4px_12px_-2px_rgba(2,132,199,0.08)] border-2 border-slate-300/90 p-6 sm:p-8" data-step="1">
                         <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-200">
                             <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0284c7] flex items-center justify-center shrink-0">
                                 <iconify-icon icon="solar:user-id-bold" width="22"></iconify-icon>
@@ -187,10 +214,17 @@
                                 </div>
                             </div>
                         </div>
+
+                        <div class="mt-8 pt-6 border-t border-slate-200 flex items-center justify-end">
+                            <button type="button" data-next-step="2" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0284c7] hover:bg-[#07172e] text-white font-heading font-bold text-sm shadow-md transition cursor-pointer">
+                                <span>Lanjut ke Pilih Paket</span>
+                                <iconify-icon icon="solar:arrow-right-linear" width="18"></iconify-icon>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- 2. Paket Layanan -->
-                    <div class="bg-white rounded-3xl shadow-[0_10px_30px_-5px_rgba(7,23,46,0.12),0_4px_12px_-2px_rgba(2,132,199,0.08)] border-2 border-slate-300/90 p-6 sm:p-8">
+                    <div class="wizard-step hidden bg-white rounded-3xl shadow-[0_10px_30px_-5px_rgba(7,23,46,0.12),0_4px_12px_-2px_rgba(2,132,199,0.08)] border-2 border-slate-300/90 p-6 sm:p-8" data-step="2">
                         <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-200">
                             <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0284c7] flex items-center justify-center shrink-0">
                                 <iconify-icon icon="solar:wi-fi-router-bold" width="22"></iconify-icon>
@@ -229,10 +263,21 @@
                                 </label>
                             @endforeach
                         </div>
+
+                        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
+                            <button type="button" data-prev-step="1" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-heading font-bold text-sm transition cursor-pointer">
+                                <iconify-icon icon="solar:arrow-left-linear" width="18"></iconify-icon>
+                                <span>Kembali</span>
+                            </button>
+                            <button type="button" data-next-step="3" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0284c7] hover:bg-[#07172e] text-white font-heading font-bold text-sm shadow-md transition cursor-pointer">
+                                <span>Lanjut ke Lokasi &amp; Dokumen</span>
+                                <iconify-icon icon="solar:arrow-right-linear" width="18"></iconify-icon>
+                            </button>
+                        </div>
                     </div>
 
                     <!-- 3. Lokasi Pemasangan -->
-                    <div class="bg-white rounded-3xl shadow-[0_10px_30px_-5px_rgba(7,23,46,0.12),0_4px_12px_-2px_rgba(2,132,199,0.08)] border-2 border-slate-300/90 p-6 sm:p-8">
+                    <div class="wizard-step hidden bg-white rounded-3xl shadow-[0_10px_30px_-5px_rgba(7,23,46,0.12),0_4px_12px_-2px_rgba(2,132,199,0.08)] border-2 border-slate-300/90 p-6 sm:p-8" data-step="3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-200">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0284c7] flex items-center justify-center shrink-0">
@@ -341,16 +386,22 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan</label>
                             <input type="text" name="note_request" value="{{ old('note_request') }}" placeholder="Jadwal survey atau permintaan khusus" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#0284c7] outline-none">
                         </div>
-                    </div>
 
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-                        <p class="text-xs text-slate-500">
-                            Dengan mengirim formulir ini, Anda menyetujui tim PT Media Solusi Network untuk menghubungi Anda terkait verifikasi dan pemasangan layanan.
-                        </p>
-                        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#0284c7] hover:bg-[#07172e] text-white font-heading font-bold text-sm shadow-lg shadow-sky-500/25 transition cursor-pointer shrink-0">
-                            <iconify-icon icon="solar:plain-bold" width="18"></iconify-icon>
-                            <span>Kirim Pendaftaran</span>
-                        </button>
+                        <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col gap-4">
+                            <p class="text-xs text-slate-500">
+                                Dengan mengirim formulir ini, Anda menyetujui tim PT Media Solusi Network untuk menghubungi Anda terkait verifikasi dan pemasangan layanan.
+                            </p>
+                            <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
+                                <button type="button" data-prev-step="2" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-heading font-bold text-sm transition cursor-pointer">
+                                    <iconify-icon icon="solar:arrow-left-linear" width="18"></iconify-icon>
+                                    <span>Kembali</span>
+                                </button>
+                                <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-[#0284c7] hover:bg-[#07172e] text-white font-heading font-bold text-sm shadow-lg shadow-sky-500/25 transition cursor-pointer shrink-0">
+                                    <iconify-icon icon="solar:plain-bold" width="18"></iconify-icon>
+                                    <span>Kirim Pendaftaran</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </form>
             @endif
@@ -359,6 +410,86 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            let currentStep = 1;
+            const steps = Array.from(document.querySelectorAll('.wizard-step'));
+            const pills = Array.from(document.querySelectorAll('[data-step-btn]'));
+            const progressBar = document.getElementById('wizardProgressBar');
+
+            function validateStep(stepNumber) {
+                const panel = steps.find(el => Number(el.dataset.step) === stepNumber);
+                if (!panel) return true;
+
+                if (stepNumber === 2) {
+                    const checkedPaket = panel.querySelector('input[name="kode_bandwith"]:checked');
+                    if (!checkedPaket) {
+                        alert('Silakan pilih salah satu paket internet terlebih dahulu.');
+                        return false;
+                    }
+                    return true;
+                }
+
+                const fields = Array.from(panel.querySelectorAll('input, select, textarea')).filter(el => !el.disabled && el.type !== 'hidden');
+                for (const field of fields) {
+                    if (!field.checkValidity()) {
+                        field.reportValidity();
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            function showStep(stepNumber, shouldScroll = true) {
+                currentStep = stepNumber;
+                steps.forEach(el => {
+                    el.classList.toggle('hidden', Number(el.dataset.step) !== stepNumber);
+                });
+
+                pills.forEach(pill => {
+                    const s = Number(pill.dataset.stepBtn);
+                    const num = pill.querySelector('.step-num');
+                    const isActive = s === stepNumber;
+                    const isDone = s < stepNumber;
+
+                    pill.className = 'step-pill flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-2 rounded-xl text-left transition cursor-pointer border-2 ' +
+                        (isActive ? 'bg-sky-50 border-[#0284c7]' : (isDone ? 'bg-emerald-50/70 border-emerald-400' : 'bg-slate-50 border-slate-200'));
+
+                    if (num) {
+                        num.className = 'step-num w-7 h-7 sm:w-8 sm:h-8 rounded-full font-mono font-bold text-xs sm:text-sm flex items-center justify-center shrink-0 ' +
+                            (isActive ? 'bg-[#0284c7] text-white' : (isDone ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'));
+                    }
+                });
+
+                if (shouldScroll && progressBar) {
+                    progressBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+
+            document.querySelectorAll('[data-next-step]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const next = Number(btn.dataset.nextStep);
+                    if (validateStep(currentStep)) {
+                        showStep(next);
+                    }
+                });
+            });
+
+            document.querySelectorAll('[data-prev-step]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    showStep(Number(btn.dataset.prevStep));
+                });
+            });
+
+            pills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    const target = Number(pill.dataset.stepBtn);
+                    if (target <= currentStep || validateStep(currentStep)) {
+                        showStep(target);
+                    }
+                });
+            });
+
+            showStep(1, false);
+
             const isCorpCheck = document.getElementById('isCorporateCheck');
 
             function bindUploadPreview(inputId, emptyId, previewId, nameId) {
