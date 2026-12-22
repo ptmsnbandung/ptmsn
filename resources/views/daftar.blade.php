@@ -15,11 +15,11 @@
         </div>
     </section>
 
-    <section class="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-slate-50">
+    <section class="py-10 sm:py-14 px-4 sm:px-6 lg:px-8 bg-slate-100">
         <div class="max-w-5xl mx-auto">
             @if (session('success_registration'))
                 @php($reg = session('success_registration'))
-                <div class="bg-white rounded-3xl shadow-xl border border-emerald-200 p-6 sm:p-10 text-center">
+                <div class="bg-white rounded-3xl shadow-[0_14px_35px_-5px_rgba(7,23,46,0.14)] border-2 border-emerald-400 p-6 sm:p-10 text-center">
                     <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-5">
                         <iconify-icon icon="solar:check-circle-bold" width="40"></iconify-icon>
                     </div>
@@ -74,8 +74,8 @@
                     @csrf
 
                     <!-- 1. Data Identitas Pelanggan -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
-                        <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
+                    <div class="bg-white rounded-3xl shadow-[0_10px_30px_-5px_rgba(7,23,46,0.12),0_4px_12px_-2px_rgba(2,132,199,0.08)] border-2 border-slate-300/90 p-6 sm:p-8">
+                        <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-200">
                             <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0284c7] flex items-center justify-center shrink-0">
                                 <iconify-icon icon="solar:user-id-bold" width="22"></iconify-icon>
                             </div>
@@ -195,8 +195,8 @@
                     </div>
 
                     <!-- 2. Paket Layanan -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
-                        <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-100">
+                    <div class="bg-white rounded-3xl shadow-[0_10px_30px_-5px_rgba(7,23,46,0.12),0_4px_12px_-2px_rgba(2,132,199,0.08)] border-2 border-slate-300/90 p-6 sm:p-8">
+                        <div class="flex items-center gap-3 pb-4 mb-6 border-b border-slate-200">
                             <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0284c7] flex items-center justify-center shrink-0">
                                 <iconify-icon icon="solar:wi-fi-router-bold" width="22"></iconify-icon>
                             </div>
@@ -208,7 +208,7 @@
 
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                             @foreach ($paketList as $pkg)
-                                <label class="relative flex flex-col justify-between p-3.5 sm:p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 cursor-pointer transition-all hover:border-[#38bdf8] hover:bg-sky-50/30 has-[:checked]:border-[#0284c7] has-[:checked]:bg-sky-50/70 has-[:checked]:shadow-md">
+                                <label class="relative flex flex-col justify-between p-3.5 sm:p-5 rounded-2xl border-2 border-slate-300 bg-white shadow-sm cursor-pointer transition-all hover:border-[#38bdf8] hover:shadow-md hover:bg-sky-50/30 has-[:checked]:border-[#0284c7] has-[:checked]:bg-sky-50/80 has-[:checked]:shadow-[0_8px_20px_-4px_rgba(2,132,199,0.28)] has-[:checked]:ring-2 has-[:checked]:ring-[#38bdf8]/35">
                                     <input type="radio" name="kode_bandwith" value="{{ $pkg->id }}" {{ (string) old('kode_bandwith') === (string) $pkg->id ? 'checked' : '' }} required class="sr-only peer">
 
                                     <div>
@@ -237,8 +237,8 @@
                     </div>
 
                     <!-- 3. Lokasi Pemasangan -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-100">
+                    <div class="bg-white rounded-3xl shadow-[0_10px_30px_-5px_rgba(7,23,46,0.12),0_4px_12px_-2px_rgba(2,132,199,0.08)] border-2 border-slate-300/90 p-6 sm:p-8">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-6 border-b border-slate-200">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0284c7] flex items-center justify-center shrink-0">
                                     <iconify-icon icon="solar:map-point-bold" width="22"></iconify-icon>
