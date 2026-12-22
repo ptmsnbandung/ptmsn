@@ -607,11 +607,14 @@
                 });
             }
 
+            const daftarApiBase = @json(url('/daftar'));
+
             async function loadOptions(url, selectEl, valueKey, labelKey, placeholder) {
                 selectEl.innerHTML = `<option value="">Memuat...</option>`;
                 selectEl.disabled = true;
                 try {
-                    const res = await fetch(url);
+                    const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     const items = await res.json();
                     selectEl.innerHTML = `<option value="">${placeholder}</option>`;
                     items.forEach(item => {
@@ -622,7 +625,9 @@
                     });
                     selectEl.disabled = false;
                 } catch (e) {
+                    console.error('Gagal memuat wilayah:', url, e);
                     selectEl.innerHTML = `<option value="">Gagal memuat data</option>`;
+                    selectEl.disabled = false;
                 }
             }
 
@@ -643,7 +648,7 @@
                         kota.disabled = true;
                         return;
                     }
-                    loadOptions(`/daftar/kota/${encodeURIComponent(prov.value)}`, kota, 'kode_wilayah_kota', 'nama_kota', 'Pilih Kota/Kabupaten');
+                    loadOptions(`${daftarApiBase}/kota/${encodeURIComponent(prov.value)}`, kota, 'kode_wilayah_kota', 'nama_kota', 'Pilih Kota/Kabupaten');
                 });
 
                 kota.addEventListener('change', () => {
@@ -654,7 +659,7 @@
                         kec.disabled = true;
                         return;
                     }
-                    loadOptions(`/daftar/kecamatan/${encodeURIComponent(kota.value)}`, kec, 'kode_wilayah_kecamatan', 'nama_kecamatan', 'Pilih Kecamatan');
+                    loadOptions(`${daftarApiBase}/kecamatan/${encodeURIComponent(kota.value)}`, kec, 'kode_wilayah_kecamatan', 'nama_kecamatan', 'Pilih Kecamatan');
                 });
 
                 kec.addEventListener('change', () => {
@@ -663,7 +668,7 @@
                         kel.disabled = true;
                         return;
                     }
-                    loadOptions(`/daftar/kelurahan/${encodeURIComponent(kec.value)}`, kel, 'kode_wilayah_kelurahan', 'nama_kelurahan', 'Pilih Kelurahan');
+                    loadOptions(`${daftarApiBase}/kelurahan/${encodeURIComponent(kec.value)}`, kel, 'kode_wilayah_kelurahan', 'nama_kelurahan', 'Pilih Kelurahan');
                 });
             }
 
@@ -740,15 +745,15 @@
                 if (!prov || !kota || !kec || !kel || !saved[provId]) return;
 
                 prov.value = saved[provId];
-                await loadOptions(`/daftar/kota/${encodeURIComponent(prov.value)}`, kota, 'kode_wilayah_kota', 'nama_kota', 'Pilih Kota/Kabupaten');
+                await loadOptions(`${daftarApiBase}/kota/${encodeURIComponent(prov.value)}`, kota, 'kode_wilayah_kota', 'nama_kota', 'Pilih Kota/Kabupaten');
                 if (!saved[kotaId]) return;
 
                 kota.value = saved[kotaId];
-                await loadOptions(`/daftar/kecamatan/${encodeURIComponent(kota.value)}`, kec, 'kode_wilayah_kecamatan', 'nama_kecamatan', 'Pilih Kecamatan');
+                await loadOptions(`${daftarApiBase}/kecamatan/${encodeURIComponent(kota.value)}`, kec, 'kode_wilayah_kecamatan', 'nama_kecamatan', 'Pilih Kecamatan');
                 if (!saved[kecId]) return;
 
                 kec.value = saved[kecId];
-                await loadOptions(`/daftar/kelurahan/${encodeURIComponent(kec.value)}`, kel, 'kode_wilayah_kelurahan', 'nama_kelurahan', 'Pilih Kelurahan');
+                await loadOptions(`${daftarApiBase}/kelurahan/${encodeURIComponent(kec.value)}`, kel, 'kode_wilayah_kelurahan', 'nama_kelurahan', 'Pilih Kelurahan');
                 if (saved[kelId]) kel.value = saved[kelId];
             }
 
@@ -805,7 +810,15 @@
             if (regForm) {
                 regForm.addEventListener('input', saveDraft);
                 regForm.addEventListener('change', saveDraft);
-                restoreDraft();
+                restoreDraft().then(() => {
+                    [['provinsiKtp', 'kotaKtp'], ['provinsiPasang', 'kotaPasang']].forEach(([pId, kId]) => {
+                        const pEl = document.getElementById(pId);
+                        const kEl = document.getElementById(kId);
+                        if (pEl && kEl && pEl.value && kEl.disabled) {
+                            pEl.dispatchEvent(new Event('change'));
+                        }
+                    });
+                });
             }
         });
     </script>
