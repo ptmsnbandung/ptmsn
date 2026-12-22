@@ -45,7 +45,7 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
                         <a href="{{ route('home') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#07172e] hover:bg-[#0284c7] text-white font-heading font-bold text-sm transition">
                             Kembali ke Beranda
                         </a>
@@ -54,6 +54,7 @@
                             <span>Konfirmasi via WhatsApp</span>
                         </a>
                     </div>
+                    <script>try { localStorage.removeItem('ptmsn_self_reg_draft_v1'); } catch (e) {}</script>
                 </div>
             @else
                 @if ($errors->any())
@@ -495,6 +496,10 @@
                 if (shouldScroll && progressBar) {
                     progressBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
+
+                if (typeof saveDraft === 'function') {
+                    saveDraft();
+                }
             }
 
             document.querySelectorAll('[data-next-step]').forEach(btn => {
@@ -685,7 +690,122 @@
                     copySelect('kotaKtp', 'kotaPasang');
                     copySelect('kecamatanKtp', 'kecamatanPasang');
                     copySelect('kelurahanKtp', 'kelurahanPasang');
+                    saveDraft();
                 });
+            }
+
+            const DRAFT_KEY = 'ptmsn_self_reg_draft_v1';
+            const regForm = document.getElementById('selfRegistrationForm');
+            let isRestoringDraft = false;
+
+            function saveDraft() {
+                if (isRestoringDraft || !regForm) return;
+                const data = {
+                    step: currentStep,
+                    fields: {},
+                    cascade: {
+                        provinsiKtp: document.getElementById('provinsiKtp')?.value || '',
+                        kotaKtp: document.getElementById('kotaKtp')?.value || '',
+                        kecamatanKtp: document.getElementById('kecamatanKtp')?.value || '',
+                        kelurahanKtp: document.getElementById('kelurahanKtp')?.value || '',
+                        provinsiPasang: document.getElementById('provinsiPasang')?.value || '',
+                        kotaPasang: document.getElementById('kotaPasang')?.value || '',
+                        kecamatanPasang: document.getElementById('kecamatanPasang')?.value || '',
+                        kelurahanPasang: document.getElementById('kelurahanPasang')?.value || '',
+                    },
+                    sameAsKtp: Boolean(sameBtn && sameBtn.checked),
+                };
+
+                regForm.querySelectorAll('input, select, textarea').forEach(el => {
+                    if (!el.name || el.type === 'file' || el.name === '_token') return;
+                    if (el.type === 'radio') {
+                        if (el.checked) data.fields[el.name] = el.value;
+                    } else if (el.type === 'checkbox') {
+                        data.fields[el.name] = el.checked;
+                    } else {
+                        data.fields[el.name] = el.value;
+                    }
+                });
+
+                try {
+                    localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+                } catch (e) {}
+            }
+
+            async function restoreCascade(provId, kotaId, kecId, kelId, saved) {
+                const prov = document.getElementById(provId);
+                const kota = document.getElementById(kotaId);
+                const kec = document.getElementById(kecId);
+                const kel = document.getElementById(kelId);
+                if (!prov || !kota || !kec || !kel || !saved[provId]) return;
+
+                prov.value = saved[provId];
+                await loadOptions(`/daftar/kota/${encodeURIComponent(prov.value)}`, kota, 'kode_wilayah_kota', 'nama_kota', 'Pilih Kota/Kabupaten');
+                if (!saved[kotaId]) return;
+
+                kota.value = saved[kotaId];
+                await loadOptions(`/daftar/kecamatan/${encodeURIComponent(kota.value)}`, kec, 'kode_wilayah_kecamatan', 'nama_kecamatan', 'Pilih Kecamatan');
+                if (!saved[kecId]) return;
+
+                kec.value = saved[kecId];
+                await loadOptions(`/daftar/kelurahan/${encodeURIComponent(kec.value)}`, kel, 'kode_wilayah_kelurahan', 'nama_kelurahan', 'Pilih Kelurahan');
+                if (saved[kelId]) kel.value = saved[kelId];
+            }
+
+            async function restoreDraft() {
+                if (!regForm) return;
+                let draft = null;
+                try {
+                    const raw = localStorage.getItem(DRAFT_KEY);
+                    if (raw) draft = JSON.parse(raw);
+                } catch (e) {}
+                if (!draft) return;
+
+                isRestoringDraft = true;
+                try {
+                    const fields = draft.fields || {};
+                    Object.entries(fields).forEach(([name, val]) => {
+                        const els = regForm.querySelectorAll(`[name="${CSS.escape(name)}"]`);
+                        if (!els.length) return;
+
+                        if (els[0].type === 'radio') {
+                            els.forEach(r => {
+                                r.checked = String(r.value) === String(val);
+                                if (r.checked && name === 'kode_bandwith') {
+                                    renderPackageDetail(r);
+                                }
+                            });
+                        } else if (els[0].type === 'checkbox') {
+                            els[0].checked = Boolean(val);
+                        } else if (!els[0].value) {
+                            els[0].value = val;
+                        }
+                    });
+
+                    if (isCorpCheck && picInput) {
+                        picInput.classList.toggle('hidden', !isCorpCheck.checked);
+                    }
+                    if (sameBtn && draft.sameAsKtp) {
+                        sameBtn.checked = true;
+                    }
+
+                    if (draft.cascade) {
+                        await restoreCascade('provinsiKtp', 'kotaKtp', 'kecamatanKtp', 'kelurahanKtp', draft.cascade);
+                        await restoreCascade('provinsiPasang', 'kotaPasang', 'kecamatanPasang', 'kelurahanPasang', draft.cascade);
+                    }
+
+                    if (draft.step && [1, 2, 3].includes(Number(draft.step))) {
+                        showStep(Number(draft.step), false);
+                    }
+                } finally {
+                    isRestoringDraft = false;
+                }
+            }
+
+            if (regForm) {
+                regForm.addEventListener('input', saveDraft);
+                regForm.addEventListener('change', saveDraft);
+                restoreDraft();
             }
         });
     </script>
