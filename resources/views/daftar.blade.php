@@ -237,8 +237,20 @@
 
                         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                             @foreach ($paketList as $pkg)
-                                <label class="relative flex flex-col justify-between p-3.5 sm:p-5 rounded-2xl border-2 border-slate-300 bg-white shadow-sm cursor-pointer transition-all hover:border-[#38bdf8] hover:shadow-md hover:bg-sky-50/30 has-[:checked]:border-[#0284c7] has-[:checked]:bg-sky-50/80 has-[:checked]:shadow-[0_8px_20px_-4px_rgba(2,132,199,0.28)] has-[:checked]:ring-2 has-[:checked]:ring-[#38bdf8]/35">
-                                    <input type="radio" name="kode_bandwith" value="{{ $pkg->id }}" {{ (string) old('kode_bandwith') === (string) $pkg->id ? 'checked' : '' }} required class="sr-only peer">
+                                @php($pkgFeatures = is_array($pkg->features ?? null) && count($pkg->features) ? $pkg->features : ['Unlimited Akses (Tanpa FUP)', 'Fast Fiber Optic', 'Termasuk Modem WiFi ONT', 'Bantuan CS 24/7'])
+                                <label class="group relative flex flex-col justify-between p-3.5 sm:p-5 rounded-2xl border-2 border-slate-300 bg-white shadow-sm cursor-pointer transition-all hover:border-[#38bdf8] hover:shadow-md hover:bg-sky-50/30 has-[:checked]:border-[#0284c7] has-[:checked]:bg-sky-50/80 has-[:checked]:shadow-[0_8px_20px_-4px_rgba(2,132,199,0.28)] has-[:checked]:ring-2 has-[:checked]:ring-[#38bdf8]/35">
+                                    <input
+                                        type="radio"
+                                        name="kode_bandwith"
+                                        value="{{ $pkg->id }}"
+                                        data-name="{{ $pkg->name }}"
+                                        data-speed="{{ $pkg->speed }}"
+                                        data-price="Rp {{ number_format((float) $pkg->price, 0, ',', '.') }}/bln"
+                                        data-features='@json($pkgFeatures)'
+                                        {{ (string) old('kode_bandwith') === (string) $pkg->id ? 'checked' : '' }}
+                                        required
+                                        class="sr-only"
+                                    >
 
                                     <div>
                                         <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
@@ -256,12 +268,33 @@
                                         </div>
                                     </div>
 
-                                    <div class="pt-2.5 sm:pt-3 border-t border-slate-200/80 flex items-center justify-between gap-1.5 text-[10px] sm:text-xs font-semibold text-slate-600 peer-checked:text-[#0284c7]">
+                                    <div class="pt-2.5 sm:pt-3 border-t border-slate-200/80 flex items-center justify-between gap-1.5 text-[10px] sm:text-xs font-semibold text-slate-600 group-has-[:checked]:text-[#0284c7]">
                                         <span>Unlimited Tanpa FUP</span>
-                                        <span class="w-4 h-4 shrink-0 rounded-full border-2 border-slate-300 flex items-center justify-center peer-checked:border-[#0284c7]"></span>
+                                        <span class="w-5 h-5 shrink-0 rounded-full border-2 border-slate-300 flex items-center justify-center transition-colors group-has-[:checked]:border-[#0284c7] group-has-[:checked]:bg-[#0284c7] group-has-[:checked]:text-white">
+                                            <svg class="w-3 h-3 opacity-0 group-has-[:checked]:opacity-100 transition-opacity" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                                            </svg>
+                                        </span>
                                     </div>
                                 </label>
                             @endforeach
+                        </div>
+
+                        <!-- Keterangan Paket Dipilih -->
+                        <div id="selectedPackageDetail" class="hidden mt-5 rounded-2xl border-2 border-sky-200 bg-sky-50/70 p-4 sm:p-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-sky-200/80">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-lg bg-[#0284c7] text-white flex items-center justify-center shrink-0">
+                                        <iconify-icon icon="solar:check-circle-bold" width="17"></iconify-icon>
+                                    </span>
+                                    <div>
+                                        <div class="text-[11px] font-semibold uppercase tracking-wider text-[#0284c7]">Paket Dipilih</div>
+                                        <div class="font-heading font-extrabold text-sm sm:text-base text-slate-900" id="detailPkgTitle">-</div>
+                                    </div>
+                                </div>
+                                <div class="font-mono font-bold text-sm sm:text-base text-[#0284c7]" id="detailPkgPrice">-</div>
+                            </div>
+                            <ul id="detailPkgFeatures" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-700"></ul>
                         </div>
 
                         <div class="mt-8 pt-6 border-t border-slate-200 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
@@ -489,6 +522,42 @@
             });
 
             showStep(1, false);
+
+            const detailBox = document.getElementById('selectedPackageDetail');
+            const detailTitle = document.getElementById('detailPkgTitle');
+            const detailPrice = document.getElementById('detailPkgPrice');
+            const detailFeatures = document.getElementById('detailPkgFeatures');
+            const packageRadios = Array.from(document.querySelectorAll('input[name="kode_bandwith"]'));
+
+            function renderPackageDetail(radio) {
+                if (!detailBox || !detailTitle || !detailPrice || !detailFeatures || !radio) return;
+                detailTitle.textContent = `${radio.dataset.name || ''} • ${radio.dataset.speed || ''}`;
+                detailPrice.textContent = radio.dataset.price || '';
+                let features = [];
+                try {
+                    features = JSON.parse(radio.dataset.features || '[]');
+                } catch (e) {
+                    features = [];
+                }
+                detailFeatures.innerHTML = '';
+                features.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center gap-2';
+                    li.innerHTML = '<iconify-icon icon="solar:check-circle-bold" width="16" class="text-emerald-600 shrink-0"></iconify-icon><span></span>';
+                    li.querySelector('span').textContent = item;
+                    detailFeatures.appendChild(li);
+                });
+                detailBox.classList.remove('hidden');
+            }
+
+            packageRadios.forEach(radio => {
+                radio.addEventListener('change', () => {
+                    if (radio.checked) renderPackageDetail(radio);
+                });
+                if (radio.checked) {
+                    renderPackageDetail(radio);
+                }
+            });
 
             const isCorpCheck = document.getElementById('isCorporateCheck');
 
