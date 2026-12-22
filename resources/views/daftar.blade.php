@@ -210,9 +210,11 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori Layanan <span class="text-rose-500">*</span></label>
                                 <select id="kategoriSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-[#0284c7] outline-none">
-                                    <option value="">-- Pilih Kategori Layanan --</option>
+                                    @if ($layananList->count() > 1)
+                                        <option value="">-- Pilih Kategori Layanan --</option>
+                                    @endif
                                     @foreach ($layananList as $layanan)
-                                        <option value="{{ $layanan->kode_kategori_bandwith }}">{{ $layanan->nama_kategori_bandwith }}</option>
+                                        <option value="{{ $layanan->kode_kategori_bandwith }}" {{ $layananList->count() === 1 ? 'selected' : '' }}>{{ $layanan->nama_kategori_bandwith }}</option>
                                     @endforeach
                                 </select>
                             </div>

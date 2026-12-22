@@ -16,15 +16,24 @@ class RegistrationController extends Controller
         $ims = DB::connection('ims');
 
         $layananList = Schema::connection('ims')->hasTable('m_bandwith_kategori')
-            ? $ims->table('m_bandwith_kategori')->where('disable', 0)->orderBy('nama_kategori_bandwith')->get()
+            ? $ims->table('m_bandwith_kategori')
+                ->where('disable', 0)
+                ->where('kode_kategori_bandwith', 'KB69771')
+                ->orderBy('nama_kategori_bandwith')
+                ->get()
             : collect();
+
+        $kategoriCodes = $layananList->pluck('kode_kategori_bandwith')->all();
 
         $paketList = Schema::connection('ims')->hasTable('m_bandwith')
             ? $ims->table('m_bandwith')
+                ->when(!empty($kategoriCodes), fn ($q) => $q->whereIn('kode_kategori_bandwith', $kategoriCodes))
                 ->where(function ($q) {
                     $q->where('disable', 0)->orWhereNull('disable');
                 })
-                ->orderBy('nominal_bandwith')
+                ->whereRaw('CAST(harga_bandwith AS UNSIGNED) > 1000')
+                ->orderByRaw('CAST(nominal_bandwith AS UNSIGNED) ASC')
+                ->orderByRaw('CAST(harga_bandwith AS UNSIGNED) ASC')
                 ->get()
             : collect();
 
