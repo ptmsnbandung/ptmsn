@@ -19,26 +19,15 @@ class RegistrationController extends Controller
         $packages = Package::where('is_active', true)
             ->orderBy('sort_order')
             ->get()
-            ->map(function ($pkg) {
+            ->filter(function ($pkg) {
                 $cat = strtolower(trim((string) ($pkg->category ?? '')));
-                $isBisnis = in_array($cat, ['soho', 'bisnis'], true)
-                    || in_array(strtoupper(trim($pkg->name)), ['UMKM BASIC', 'UMKM PLUS', 'BISNIS PRO', 'BISNIS ENTERPRISE'], true);
-
-                return [
-                    'id' => $pkg->id,
-                    'name' => $pkg->name,
-                    'category_key' => $isBisnis ? 'bisnis' : 'broadband',
-                    'category_label' => $isBisnis ? 'Paket Bisnis' : 'Paket Rumahan',
-                    'speed' => $pkg->speed,
-                    'price' => (int) $pkg->price,
-                ];
+                if ($cat !== '') {
+                    return in_array($cat, ['broadband', 'rumahan'], true);
+                }
+                return in_array(strtoupper(trim($pkg->name)), ['PAKET BASIC', 'PAKET HEMAT', 'PAKET KELUARGA', 'PAKET PREMIUM'], true);
             })
+            ->take(4)
             ->values();
-
-        $layananList = collect([
-            (object) ['kode_kategori_bandwith' => 'broadband', 'nama_kategori_bandwith' => 'Paket Rumahan'],
-            (object) ['kode_kategori_bandwith' => 'bisnis', 'nama_kategori_bandwith' => 'Paket Bisnis'],
-        ]);
 
         $bangunanList = Schema::connection('ims')->hasTable('m_jns_bangunan')
             ? $ims->table('m_jns_bangunan')->where('hide', '0')->orderBy('jenis_bangunan')->get()
@@ -53,7 +42,6 @@ class RegistrationController extends Controller
             : collect();
 
         return view('daftar', [
-            'layananList' => $layananList,
             'paketList' => $packages,
             'bangunanList' => $bangunanList,
             'provinces' => $provinces,

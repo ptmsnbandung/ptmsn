@@ -201,27 +201,38 @@
                                 <iconify-icon icon="solar:wi-fi-router-bold" width="22"></iconify-icon>
                             </div>
                             <div>
-                                <h2 class="font-heading font-bold text-lg sm:text-xl text-slate-900">2. Pilihan Paket Layanan</h2>
-                                <p class="text-xs text-slate-500">Pilih kategori layanan dan kecepatan internet yang Anda butuhkan</p>
+                                <h2 class="font-heading font-bold text-lg sm:text-xl text-slate-900">2. Pilihan Paket Rumahan</h2>
+                                <p class="text-xs text-slate-500">Pilih salah satu paket internet fiber optic untuk rumah Anda</p>
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori Layanan <span class="text-rose-500">*</span></label>
-                                <select id="kategoriSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-[#0284c7] outline-none">
-                                    @foreach ($layananList as $layanan)
-                                        <option value="{{ $layanan->kode_kategori_bandwith }}" {{ $loop->first ? 'selected' : '' }}>{{ $layanan->nama_kategori_bandwith }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            @foreach ($paketList as $pkg)
+                                <label class="relative flex flex-col justify-between p-5 rounded-2xl border-2 border-slate-200 bg-slate-50/40 cursor-pointer transition-all hover:border-[#38bdf8] hover:bg-sky-50/30 has-[:checked]:border-[#0284c7] has-[:checked]:bg-sky-50/70 has-[:checked]:shadow-md">
+                                    <input type="radio" name="kode_bandwith" value="{{ $pkg->id }}" {{ (string) old('kode_bandwith') === (string) $pkg->id ? 'checked' : '' }} required class="sr-only peer">
 
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Paket Bandwidth <span class="text-rose-500">*</span></label>
-                                <select name="kode_bandwith" id="paketSelect" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-[#0284c7] outline-none">
-                                    <option value="">-- Pilih Paket --</option>
-                                </select>
-                            </div>
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 mb-2">
+                                            <span class="text-[11px] font-heading font-bold uppercase tracking-wider text-[#0284c7]">{{ $pkg->name }}</span>
+                                            @if ($pkg->is_popular)
+                                                <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold uppercase">Terlaris</span>
+                                            @endif
+                                        </div>
+
+                                        <div class="font-heading font-extrabold text-2xl text-slate-900 mb-1">
+                                            {{ $pkg->speed }}
+                                        </div>
+                                        <div class="font-mono text-sm font-bold text-[#0284c7] mb-3">
+                                            Rp {{ number_format((float) $pkg->price, 0, ',', '.') }}<span class="text-xs font-sans font-normal text-slate-500">/bln</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between text-xs font-semibold text-slate-600 peer-checked:text-[#0284c7]">
+                                        <span>Unlimited Tanpa FUP</span>
+                                        <span class="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center peer-checked:border-[#0284c7]"></span>
+                                    </div>
+                                </label>
+                            @endforeach
                         </div>
                     </div>
 
@@ -348,39 +359,6 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const packages = @json($paketList);
-            const oldPaket = @json(old('kode_bandwith'));
-            const kategoriSelect = document.getElementById('kategoriSelect');
-            const paketSelect = document.getElementById('paketSelect');
-
-            function renderPackages(kategoriKode) {
-                if (!paketSelect) return;
-                const filtered = kategoriKode
-                    ? packages.filter(p => String(p.category_key) === String(kategoriKode))
-                    : packages;
-
-                paketSelect.innerHTML = '<option value="">-- Pilih Paket --</option>';
-                filtered.forEach(p => {
-                    const opt = document.createElement('option');
-                    opt.value = p.id;
-                    const price = Number(p.price || 0).toLocaleString('id-ID');
-                    opt.textContent = `${p.name} (${p.speed}) — Rp ${price}/bln`;
-                    if (oldPaket && String(oldPaket) === String(p.id)) {
-                        opt.selected = true;
-                    }
-                    paketSelect.appendChild(opt);
-                });
-            }
-
-            if (kategoriSelect) {
-                kategoriSelect.addEventListener('change', () => renderPackages(kategoriSelect.value));
-                if (oldPaket) {
-                    const found = packages.find(p => String(p.id) === String(oldPaket));
-                    if (found) kategoriSelect.value = found.category_key;
-                }
-                renderPackages(kategoriSelect.value);
-            }
-
             const isCorpCheck = document.getElementById('isCorporateCheck');
             const picInput = document.getElementById('picInput');
             if (isCorpCheck && picInput) {
