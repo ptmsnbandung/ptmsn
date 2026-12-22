@@ -186,11 +186,6 @@
                                     <input type="text" name="alamat_ktp" id="alamatKtp" value="{{ old('alamat_ktp') }}" placeholder="Nama jalan, perumahan, blok, dll" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#0284c7] outline-none">
                                 </div>
                             </div>
-
-                            <div class="mt-4">
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Foto KTP (Opsional, maks 5MB)</label>
-                                <input type="file" name="foto_ktp" accept=".jpg,.jpeg,.png,.webp,.pdf" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-[#0284c7] hover:file:bg-sky-100">
-                            </div>
                         </div>
                     </div>
 
@@ -331,15 +326,37 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Foto Rumah / Lokasi (Opsional, maks 5MB)</label>
-                                <input type="file" name="foto_rumah" accept=".jpg,.jpeg,.png,.webp,.pdf" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-sky-50 file:text-[#0284c7] hover:file:bg-sky-100">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Tambahan</label>
-                                <input type="text" name="note_request" value="{{ old('note_request') }}" placeholder="Jadwal survey atau permintaan khusus" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#0284c7] outline-none">
-                            </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                            <label for="fotoKtpInput" class="group relative flex flex-col items-center justify-center text-center p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#0284c7] bg-slate-50/80 hover:bg-sky-50/50 transition-all cursor-pointer">
+                                <input type="file" id="fotoKtpInput" name="foto_ktp" accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only">
+                                <div id="fotoKtpEmpty" class="flex flex-col items-center">
+                                    <div class="w-11 h-11 rounded-xl bg-sky-100/80 text-[#0284c7] flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                                        <iconify-icon icon="solar:card-2-bold" width="24"></iconify-icon>
+                                    </div>
+                                    <span class="text-xs sm:text-sm font-heading font-bold text-slate-800">Upload Foto KTP <span class="font-normal text-slate-500">(Opsional)</span></span>
+                                    <span class="text-[11px] text-slate-500 mt-1">Klik untuk pilih file • JPG, PNG, WEBP, PDF (Maks 5MB)</span>
+                                </div>
+                                <img id="fotoKtpPreview" src="" alt="Preview KTP" class="hidden max-h-28 rounded-xl object-contain border border-slate-200 mb-2 shadow-xs">
+                                <span id="fotoKtpName" class="hidden text-xs font-mono font-semibold text-[#0284c7] break-all"></span>
+                            </label>
+
+                            <label for="fotoRumahInput" class="group relative flex flex-col items-center justify-center text-center p-5 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#0284c7] bg-slate-50/80 hover:bg-sky-50/50 transition-all cursor-pointer">
+                                <input type="file" id="fotoRumahInput" name="foto_rumah" accept=".jpg,.jpeg,.png,.webp,.pdf" class="sr-only">
+                                <div id="fotoRumahEmpty" class="flex flex-col items-center">
+                                    <div class="w-11 h-11 rounded-xl bg-sky-100/80 text-[#0284c7] flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
+                                        <iconify-icon icon="solar:home-smile-bold" width="24"></iconify-icon>
+                                    </div>
+                                    <span class="text-xs sm:text-sm font-heading font-bold text-slate-800">Upload Foto Rumah / Lokasi <span class="font-normal text-slate-500">(Opsional)</span></span>
+                                    <span class="text-[11px] text-slate-500 mt-1">Klik untuk pilih file • JPG, PNG, WEBP, PDF (Maks 5MB)</span>
+                                </div>
+                                <img id="fotoRumahPreview" src="" alt="Preview Rumah" class="hidden max-h-28 rounded-xl object-contain border border-slate-200 mb-2 shadow-xs">
+                                <span id="fotoRumahName" class="hidden text-xs font-mono font-semibold text-[#0284c7] break-all"></span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan</label>
+                            <input type="text" name="note_request" value="{{ old('note_request') }}" placeholder="Jadwal survey atau permintaan khusus" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-[#0284c7] outline-none">
                         </div>
                     </div>
 
@@ -360,6 +377,41 @@
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const isCorpCheck = document.getElementById('isCorporateCheck');
+
+            function bindUploadPreview(inputId, emptyId, previewId, nameId) {
+                const input = document.getElementById(inputId);
+                const empty = document.getElementById(emptyId);
+                const preview = document.getElementById(previewId);
+                const nameEl = document.getElementById(nameId);
+                if (!input || !empty || !preview || !nameEl) return;
+
+                input.addEventListener('change', () => {
+                    const file = input.files && input.files[0];
+                    if (!file) {
+                        empty.classList.remove('hidden');
+                        preview.classList.add('hidden');
+                        nameEl.classList.add('hidden');
+                        return;
+                    }
+                    empty.classList.add('hidden');
+                    nameEl.textContent = file.name;
+                    nameEl.classList.remove('hidden');
+
+                    if (file.type && file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        reader.onload = e => {
+                            preview.src = e.target.result;
+                            preview.classList.remove('hidden');
+                        };
+                        reader.readAsDataURL(file);
+                    } else {
+                        preview.classList.add('hidden');
+                    }
+                });
+            }
+
+            bindUploadPreview('fotoKtpInput', 'fotoKtpEmpty', 'fotoKtpPreview', 'fotoKtpName');
+            bindUploadPreview('fotoRumahInput', 'fotoRumahEmpty', 'fotoRumahPreview', 'fotoRumahName');
             const picInput = document.getElementById('picInput');
             if (isCorpCheck && picInput) {
                 isCorpCheck.addEventListener('change', () => {
