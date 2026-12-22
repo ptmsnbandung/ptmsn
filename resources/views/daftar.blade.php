@@ -45,13 +45,17 @@
                         </div>
                     </div>
 
-                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
-                        <a href="{{ route('home') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#07172e] hover:bg-[#0284c7] text-white font-heading font-bold text-sm transition">
-                            Kembali ke Beranda
+                    <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3">
+                        <a href="https://portal.ptmsn.co.id" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0284c7] hover:bg-[#07172e] text-white font-heading font-bold text-sm shadow-md shadow-sky-500/20 transition">
+                            <iconify-icon icon="solar:user-circle-bold" width="18"></iconify-icon>
+                            <span>Cek Status di Portal Pelanggan</span>
                         </a>
                         <a href="https://wa.me/{{ config('company.whatsapp') }}?text={{ urlencode('Halo PT Media Solusi Network, saya baru saja mendaftar dengan Nomor Internet ' . $reg['nomor_internet'] . ' atas nama ' . $reg['nama_pelanggan'] . '.') }}" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-heading font-bold text-sm transition">
                             <iconify-icon icon="solar:chat-round-dots-bold" width="18"></iconify-icon>
                             <span>Konfirmasi via WhatsApp</span>
+                        </a>
+                        <a href="{{ route('home') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border-2 border-slate-300 hover:border-slate-400 text-slate-700 font-heading font-bold text-sm transition">
+                            Kembali ke Beranda
                         </a>
                     </div>
                     <script>try { localStorage.removeItem('ptmsn_self_reg_draft_v1'); } catch (e) {}</script>
