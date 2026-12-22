@@ -444,6 +444,9 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
+            const DRAFT_KEY = 'ptmsn_self_reg_draft_v1';
+            const regForm = document.getElementById('selfRegistrationForm');
+            let isRestoringDraft = false;
             let currentStep = 1;
             const steps = Array.from(document.querySelectorAll('.wizard-step'));
             const pills = Array.from(document.querySelectorAll('[data-step-btn]'));
@@ -698,10 +701,6 @@
                     saveDraft();
                 });
             }
-
-            const DRAFT_KEY = 'ptmsn_self_reg_draft_v1';
-            const regForm = document.getElementById('selfRegistrationForm');
-            let isRestoringDraft = false;
 
             function saveDraft() {
                 if (isRestoringDraft || !regForm) return;
