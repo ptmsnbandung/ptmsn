@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Package;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,27 +16,29 @@ class RegistrationController extends Controller
     {
         $ims = DB::connection('ims');
 
-        $layananList = Schema::connection('ims')->hasTable('m_bandwith_kategori')
-            ? $ims->table('m_bandwith_kategori')
-                ->where('disable', 0)
-                ->where('kode_kategori_bandwith', 'KB69771')
-                ->orderBy('nama_kategori_bandwith')
-                ->get()
-            : collect();
+        $packages = Package::where('is_active', true)
+            ->orderBy('sort_order')
+            ->get()
+            ->map(function ($pkg) {
+                $cat = strtolower(trim((string) ($pkg->category ?? '')));
+                $isBisnis = in_array($cat, ['soho', 'bisnis'], true)
+                    || in_array(strtoupper(trim($pkg->name)), ['UMKM BASIC', 'UMKM PLUS', 'BISNIS PRO', 'BISNIS ENTERPRISE'], true);
 
-        $kategoriCodes = $layananList->pluck('kode_kategori_bandwith')->all();
+                return [
+                    'id' => $pkg->id,
+                    'name' => $pkg->name,
+                    'category_key' => $isBisnis ? 'bisnis' : 'broadband',
+                    'category_label' => $isBisnis ? 'Paket Bisnis' : 'Paket Rumahan',
+                    'speed' => $pkg->speed,
+                    'price' => (int) $pkg->price,
+                ];
+            })
+            ->values();
 
-        $paketList = Schema::connection('ims')->hasTable('m_bandwith')
-            ? $ims->table('m_bandwith')
-                ->when(!empty($kategoriCodes), fn ($q) => $q->whereIn('kode_kategori_bandwith', $kategoriCodes))
-                ->where(function ($q) {
-                    $q->where('disable', 0)->orWhereNull('disable');
-                })
-                ->whereRaw('CAST(harga_bandwith AS UNSIGNED) > 1000')
-                ->orderByRaw('CAST(nominal_bandwith AS UNSIGNED) ASC')
-                ->orderByRaw('CAST(harga_bandwith AS UNSIGNED) ASC')
-                ->get()
-            : collect();
+        $layananList = collect([
+            (object) ['kode_kategori_bandwith' => 'broadband', 'nama_kategori_bandwith' => 'Paket Rumahan'],
+            (object) ['kode_kategori_bandwith' => 'bisnis', 'nama_kategori_bandwith' => 'Paket Bisnis'],
+        ]);
 
         $bangunanList = Schema::connection('ims')->hasTable('m_jns_bangunan')
             ? $ims->table('m_jns_bangunan')->where('hide', '0')->orderBy('jenis_bangunan')->get()
@@ -51,7 +54,7 @@ class RegistrationController extends Controller
 
         return view('daftar', [
             'layananList' => $layananList,
-            'paketList' => $paketList,
+            'paketList' => $packages,
             'bangunanList' => $bangunanList,
             'provinces' => $provinces,
         ]);
@@ -123,12 +126,47 @@ class RegistrationController extends Controller
                 $kelurahanKtp = $kelurahanPasang;
             }
 
+            $selectedPackage = Package::find($validated['kode_bandwith']);
             $bandwithKode = trim((string) $validated['kode_bandwith']);
-            $bw = $ims->table('m_bandwith')->where('kode_bandwith', $bandwithKode)->first();
+            $bw = null;
+
+            if ($selectedPackage) {
+                preg_match('/\d+/', (string) $selectedPackage->speed, $speedMatch);
+                $speedMbps = (int) ($speedMatch[0] ?? 0);
+                $isBisnis = in_array(strtolower(trim((string) $selectedPackage->category)), ['soho', 'bisnis'], true);
+                $targetKategori = $isBisnis ? 'KB1682' : 'KB69771';
+
+                $bw = $ims->table('m_bandwith')
+                    ->where('kode_kategori_bandwith', $targetKategori)
+                    ->whereRaw('CAST(nominal_bandwith AS UNSIGNED) = ?', [$speedMbps])
+                    ->where(function ($q) {
+                        $q->where('disable', 0)->orWhereNull('disable');
+                    })
+                    ->first();
+
+                if (!$bw) {
+                    $bw = $ims->table('m_bandwith')
+                        ->where('kode_kategori_bandwith', $targetKategori)
+                        ->where(function ($q) {
+                            $q->where('disable', 0)->orWhereNull('disable');
+                        })
+                        ->orderByRaw('ABS(CAST(nominal_bandwith AS SIGNED) - ?)', [$speedMbps])
+                        ->first();
+                }
+            } else {
+                $bw = $ims->table('m_bandwith')->where('kode_bandwith', $bandwithKode)->first();
+            }
+
             if (!$bw) {
                 $bw = $ims->table('m_bandwith')->where('disable', 0)->first();
-                $bandwithKode = $bw ? $bw->kode_bandwith : $bandwithKode;
             }
+
+            $bandwithKode = $bw ? $bw->kode_bandwith : $bandwithKode;
+
+            $paketNotePrefix = $selectedPackage
+                ? '[Paket Website: ' . $selectedPackage->name . ' (' . $selectedPackage->speed . ' - Rp ' . number_format((float) $selectedPackage->price, 0, ',', '.') . ')]'
+                : null;
+            $combinedNote = trim(implode(' ', array_filter([$paketNotePrefix, $validated['note_request'] ?? null])));
 
             $ims->table('m_pelanggan')->updateOrInsert(
                 ['nik_penduduk' => $validated['nik_penduduk']],
@@ -167,7 +205,7 @@ class RegistrationController extends Controller
                 'jenis_bangunan' => $validated['jenis_bangunan'],
                 'lon_lat' => $validated['lon_lat'] ?: null,
                 'loc_maps' => $validated['loc_maps'] ?: null,
-                'note_request' => $validated['note_request'] ?: null,
+                'note_request' => $combinedNote !== '' ? $combinedNote : null,
                 'kode_bandwith' => $bandwithKode,
                 'kode_pop' => null,
                 'status_reg' => '11',
@@ -227,9 +265,11 @@ class RegistrationController extends Controller
                 );
             }
 
-            $paketLabel = $bw
-                ? ($bw->nominal_bandwith . ' Mbps - Rp ' . number_format((float) $bw->harga_bandwith, 0, ',', '.'))
-                : $bandwithKode;
+            $paketLabel = $selectedPackage
+                ? ($selectedPackage->name . ' (' . $selectedPackage->speed . ' - Rp ' . number_format((float) $selectedPackage->price, 0, ',', '.') . '/bln)')
+                : ($bw
+                    ? ($bw->nominal_bandwith . ' Mbps - Rp ' . number_format((float) $bw->harga_bandwith, 0, ',', '.'))
+                    : $bandwithKode);
 
             return [
                 'nomor_internet' => $nomorInternet,

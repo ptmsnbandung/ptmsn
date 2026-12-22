@@ -210,11 +210,8 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kategori Layanan <span class="text-rose-500">*</span></label>
                                 <select id="kategoriSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:border-[#0284c7] outline-none">
-                                    @if ($layananList->count() > 1)
-                                        <option value="">-- Pilih Kategori Layanan --</option>
-                                    @endif
                                     @foreach ($layananList as $layanan)
-                                        <option value="{{ $layanan->kode_kategori_bandwith }}" {{ $layananList->count() === 1 ? 'selected' : '' }}>{{ $layanan->nama_kategori_bandwith }}</option>
+                                        <option value="{{ $layanan->kode_kategori_bandwith }}" {{ $loop->first ? 'selected' : '' }}>{{ $layanan->nama_kategori_bandwith }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -359,16 +356,16 @@
             function renderPackages(kategoriKode) {
                 if (!paketSelect) return;
                 const filtered = kategoriKode
-                    ? packages.filter(p => String(p.kode_kategori_bandwith) === String(kategoriKode))
+                    ? packages.filter(p => String(p.category_key) === String(kategoriKode))
                     : packages;
 
                 paketSelect.innerHTML = '<option value="">-- Pilih Paket --</option>';
                 filtered.forEach(p => {
                     const opt = document.createElement('option');
-                    opt.value = p.kode_bandwith;
-                    const price = Number(p.harga_bandwith || 0).toLocaleString('id-ID');
-                    opt.textContent = `${p.nominal_bandwith} Mbps — Rp ${price}/bln`;
-                    if (oldPaket && String(oldPaket) === String(p.kode_bandwith)) {
+                    opt.value = p.id;
+                    const price = Number(p.price || 0).toLocaleString('id-ID');
+                    opt.textContent = `${p.name} (${p.speed}) — Rp ${price}/bln`;
+                    if (oldPaket && String(oldPaket) === String(p.id)) {
                         opt.selected = true;
                     }
                     paketSelect.appendChild(opt);
@@ -378,8 +375,8 @@
             if (kategoriSelect) {
                 kategoriSelect.addEventListener('change', () => renderPackages(kategoriSelect.value));
                 if (oldPaket) {
-                    const found = packages.find(p => String(p.kode_bandwith) === String(oldPaket));
-                    if (found) kategoriSelect.value = found.kode_kategori_bandwith;
+                    const found = packages.find(p => String(p.id) === String(oldPaket));
+                    if (found) kategoriSelect.value = found.category_key;
                 }
                 renderPackages(kategoriSelect.value);
             }
