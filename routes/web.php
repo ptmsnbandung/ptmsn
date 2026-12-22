@@ -33,6 +33,11 @@ Route::post('/daftar', [RegistrationController::class, 'store'])->name('daftar.s
 Route::get('/daftar/kota/{provinsi}', [RegistrationController::class, 'getKota'])->name('daftar.kota');
 Route::get('/daftar/kecamatan/{kota}', [RegistrationController::class, 'getKecamatan'])->name('daftar.kecamatan');
 Route::get('/daftar/kelurahan/{kecamatan}', [RegistrationController::class, 'getKelurahan'])->name('daftar.kelurahan');
+Route::get('/uploads/registrasi/{filename}', function (string $filename) {
+    $path = public_path('uploads/registrasi/' . basename($filename));
+    abort_unless(is_file($path), 404);
+    return response()->file($path);
+})->where('filename', '[^/]+');
 Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
 Route::post('/coverage/check', [CoverageController::class, 'check'])->name('coverage.check');
 Route::get('/coverage/areas', [CoverageController::class, 'areas'])->name('coverage.areas');
